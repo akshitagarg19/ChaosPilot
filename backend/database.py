@@ -171,3 +171,28 @@ def get_db():
         yield db
     finally:
         db.close()
+
+def seed_scenarios():
+    from backend.services.failure_simulator import SCENARIOS
+
+    with SessionLocal() as db:
+        for config in SCENARIOS.values():
+
+            existing = db.query(Scenario).filter(
+                Scenario.name == config.name
+            ).first()
+
+            if existing is None:
+                db.add(
+                    Scenario(
+                        name=config.name,
+                        description=config.description,
+                        failure_probability=(
+                            config.failure_probability
+                        ),
+                        min_delay_ms=config.min_delay_ms,
+                        max_delay_ms=config.max_delay_ms
+                    )
+                )
+
+        db.commit()
