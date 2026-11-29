@@ -59,5 +59,5 @@ def create_experiment(config):
     with SessionLocal() as db:
         scenario=db.get(Scenario,config['scenario_id'])
         if not scenario: raise ValueError('Unknown scenario')
-        e=Experiment(id=str(uuid4()),name=config['name'],hypothesis=config['hypothesis'],scenario_id=scenario.id,seed=config.get('seed',42),total_requests=config.get('total_requests',3000),configuration={'assignment_source':'local','scenario':scenario.name,'failure_probability':scenario.failure_probability,'min_delay_ms':scenario.min_delay_ms,'max_delay_ms':scenario.max_delay_ms},flag_snapshot={})
+        e=Experiment(id=str(uuid4()),name=config['name'],hypothesis=config['hypothesis'],scenario_id=scenario.id,seed=config.get('seed',42),total_requests=config.get('total_requests',3000),configuration={'assignment_source':config.get('assignment_source','local'),'scenario':scenario.name,'failure_probability':scenario.failure_probability,'min_delay_ms':scenario.min_delay_ms,'max_delay_ms':scenario.max_delay_ms},flag_snapshot={})
         db.add(e); db.commit(); return e.id

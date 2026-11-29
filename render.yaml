@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: chaospilot-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1   # single process: the run lock is in-memory
+    healthCheckPath: /api/health
+    disk: {name: data, mountPath: /data, sizeGB: 1}   # persistent disk needs a paid plan; on free tier data resets on restart
+    envVars:
+      - {key: DATABASE_URL, value: "sqlite:////data/chaospilot.db"}
+      - {key: APPROVAL_DB, value: /data/approvals.db}
+      - {key: PYTHON_VERSION, value: "3.11.9"}
+      - {key: FLAGSMITH_ENVIRONMENT_KEY, sync: false}
+      - {key: FLAGSMITH_MGMT_KEY, sync: false}
+      - {key: FLAGSMITH_PROJECT_ID, sync: false}
+      - {key: LLM_API_KEY, sync: false}
+      - {key: LLM_BASE_URL, sync: false}
+      - {key: LLM_MODEL, sync: false}
+      - {key: REVIEWER_TOKENS, sync: false}
+      - {key: CORS_ORIGINS, sync: false}   # your Vercel URL, no trailing slash

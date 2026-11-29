@@ -1,8 +1,11 @@
+import os
 from threading import Lock
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Query
 from backend.database import SessionLocal, Experiment, RequestEvent
 from backend.schemas import ExperimentCreate, ExperimentResponse, RequestEventResponse
 from backend.experimentation.experiment_engine import create_experiment, run_experiment, get_experiment_status, get_experiment_results, get_recommendation
+
+from backend.experimentation import runner
 
 router=APIRouter(prefix='/api/experiments',tags=['experiments'])
 lock=Lock()
@@ -26,7 +29,8 @@ def detail(experiment_id:str):
 
 @router.post('/{experiment_id}/approve-local')
 def approve_local(experiment_id:str):
-    # Development-only approval; never authorizes real rollout.
+    # Development-only; disabled unless ENABLE_LOCAL_APPROVAL=1. Never authorizes a Flagsmith run.
+    if os.getenv('ENABLE_LOCAL_APPROVAL')!='1': raise HTTPException(404,'Not found')
     with lock, SessionLocal() as db:
         e=found(db.get(Experiment,experiment_id))
         if e.status!='draft' or e.configuration.get('assignment_source')!='local': raise HTTPException(409,'Not a local draft')
@@ -35,13 +39,10 @@ def approve_local(experiment_id:str):
 
 @router.post('/{experiment_id}/run',status_code=202)
 def run(experiment_id:str,tasks:BackgroundTasks):
-    with lock, SessionLocal() as db:
-        e=found(db.get(Experiment,experiment_id))
-        if e.status!='approved' or not e.flag_snapshot: raise HTTPException(409,'Approved snapshot required')
-        if e.configuration.get('assignment_source')!='local': raise HTTPException(409,'Flagsmith integration pending')
-        if db.query(Experiment).filter(Experiment.status.in_(['queued','running'])).first(): raise HTTPException(409,'Another run active')
-        e.status='queued'; db.commit()
-    tasks.add_task(run_experiment,experiment_id)
+    try: runner.queue(experiment_id,allow_flagsmith=False)
+    except LookupError: raise HTTPException(404,'Experiment not found')
+    except runner.RunError as e: raise HTTPException(409,str(e))
+    tasks.add_task(runner.execute,experiment_id)
     return {'experiment_id':experiment_id,'status':'queued'}
 
 @router.get('/{experiment_id}/status')
