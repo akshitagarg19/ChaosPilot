@@ -1,0 +1,72 @@
+{
+  "experiment_id": "dc1be005-9715-4dad-8ed1-0f524aff00ba",
+  "status": "completed",
+  "hypothesis": "Circuit breaker improves valid success",
+  "metrics": {
+    "standard_retry": {
+      "n": 35,
+      "valid_successes": 34,
+      "success_rate": 0.9714285714285714,
+      "error_rate": 0.02857142857142857,
+      "ci95": [
+        0.8546659090672868,
+        0.9949386386341466
+      ],
+      "p50_ms": 76.28090001526289,
+      "p95_ms": 333.27913999382866,
+      "p99_ms": 367.4128960096276,
+      "mean_retries": 0.45714285714285713,
+      "mean_dependency_calls": 1.457142857142857,
+      "invalid_fallbacks": 0
+    },
+    "exponential_backoff": {
+      "n": 28,
+      "valid_successes": 28,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "ci95": [
+        0.8793527963418923,
+        1
+      ],
+      "p50_ms": 89.44399999745656,
+      "p95_ms": 187.51846999948611,
+      "p99_ms": 207.63383499433985,
+      "mean_retries": 0.2857142857142857,
+      "mean_dependency_calls": 1.2857142857142858,
+      "invalid_fallbacks": 0
+    },
+    "circuit_breaker": {
+      "n": 27,
+      "valid_successes": 27,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "ci95": [
+        0.8754409628553641,
+        1
+      ],
+      "p50_ms": 65.64200000138953,
+      "p95_ms": 106.24998001439963,
+      "p99_ms": 106.7586780100828,
+      "mean_retries": 0.0,
+      "mean_dependency_calls": 1.0,
+      "invalid_fallbacks": 0
+    }
+  },
+  "recommendation": {
+    "action": "continue_testing",
+    "candidate": null,
+    "comparisons": {
+      "exponential_backoff": {
+        "difference": 0.02857142857142858,
+        "conservative_lower_bound": -0.17895640812044433,
+        "guardrails_pass": false
+      },
+      "circuit_breaker": {
+        "difference": 0.02857142857142858,
+        "conservative_lower_bound": -0.18444458110765682,
+        "guardrails_pass": false
+      }
+    },
+    "rationale": "Requires real flag assignment, sufficient samples and positive conservative difference with latency and fallback guardrails."
+  }
+}
