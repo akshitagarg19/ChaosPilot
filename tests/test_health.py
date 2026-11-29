@@ -1,16 +1,10 @@
 from fastapi.testclient import TestClient
 from backend.main import app
 
-client = TestClient(app)
-
-
-def test_root():
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.json()["project"] == "ChaosPilot"
-
-
 def test_health():
-    response = client.get("/api/health")
-    assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    with TestClient(app) as client:
+        assert client.get('/api/health').json()['database']=='connected'
+        assert client.get('/').json()['project']=='ChaosPilot'
+        assert len(client.get('/api/scenarios').json())==5
+        assert client.get('/api/mock/products/1').status_code==200
+        assert client.get('/api/mock/products/1?scenario=outage').status_code==503
