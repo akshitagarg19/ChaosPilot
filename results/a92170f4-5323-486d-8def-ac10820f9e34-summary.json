@@ -1,0 +1,72 @@
+{
+  "experiment_id": "a92170f4-5323-486d-8def-ac10820f9e34",
+  "status": "completed",
+  "hypothesis": "Circuit breaker improves valid success",
+  "metrics": {
+    "standard_retry": {
+      "n": 116,
+      "valid_successes": 111,
+      "success_rate": 0.9568965517241379,
+      "error_rate": 0.04310344827586207,
+      "ci95": [
+        0.9030501672966321,
+        0.9814507071910249
+      ],
+      "p50_ms": 90.43265001673717,
+      "p95_ms": 347.3148249904625,
+      "p99_ms": 417.7563399964127,
+      "mean_retries": 0.5431034482758621,
+      "mean_dependency_calls": 1.543103448275862,
+      "invalid_fallbacks": 0
+    },
+    "exponential_backoff": {
+      "n": 105,
+      "valid_successes": 99,
+      "success_rate": 0.9428571428571428,
+      "error_rate": 0.05714285714285714,
+      "ci95": [
+        0.8809019831863215,
+        0.9735507260719031
+      ],
+      "p50_ms": 89.94740000343882,
+      "p95_ms": 446.9211600080597,
+      "p99_ms": 505.9355759830214,
+      "mean_retries": 0.5238095238095238,
+      "mean_dependency_calls": 1.5238095238095237,
+      "invalid_fallbacks": 0
+    },
+    "circuit_breaker": {
+      "n": 79,
+      "valid_successes": 79,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "ci95": [
+        0.9536271631644004,
+        1
+      ],
+      "p50_ms": 72.6233999885153,
+      "p95_ms": 107.16535998799372,
+      "p99_ms": 112.47361002257094,
+      "mean_retries": 0.0,
+      "mean_dependency_calls": 0.9873417721518988,
+      "invalid_fallbacks": 0
+    }
+  },
+  "recommendation": {
+    "action": "continue_testing",
+    "candidate": null,
+    "comparisons": {
+      "exponential_backoff": {
+        "difference": -0.014039408866995062,
+        "conservative_lower_bound": -0.1274608378212938,
+        "guardrails_pass": false
+      },
+      "circuit_breaker": {
+        "difference": 0.0431034482758621,
+        "conservative_lower_bound": -0.05837149024434396,
+        "guardrails_pass": false
+      }
+    },
+    "rationale": "Requires real flag assignment, sufficient samples and positive conservative difference with latency and fallback guardrails."
+  }
+}
