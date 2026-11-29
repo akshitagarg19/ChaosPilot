@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+load_dotenv()
+import os
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import text
@@ -26,3 +30,8 @@ async def product(product_id:int,scenario:str='healthy',seed:int=42,request_id:s
     except ProductNotFound as e: raise HTTPException(404,str(e))
     except DependencyError as e: raise HTTPException(503,str(e))
 app.include_router(router)
+
+from backend.routes.approval_routes import router as approval_router
+from backend.routes.agent_routes import router as agent_router
+app.include_router(approval_router); app.include_router(agent_router)
+app.add_middleware(CORSMiddleware,allow_origins=[o for o in os.getenv('CORS_ORIGINS','http://localhost:5173').split(',') if o],allow_methods=['GET','POST'],allow_headers=['Content-Type','X-Reviewer-Token'])

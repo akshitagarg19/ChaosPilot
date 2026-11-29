@@ -5,3 +5,7 @@ __pycache__/
 *.db
 *.db-*
 *.pyc
+
+*.zip
+node_modules/
+frontend/dist/

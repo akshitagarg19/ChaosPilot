@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 class ORMModel(BaseModel):
     model_config=ConfigDict(from_attributes=True)
@@ -15,6 +16,7 @@ class ExperimentCreate(BaseModel):
     scenario_id:int=Field(gt=0)
     total_requests:int=Field(default=3000,ge=30,le=10000)
     seed:int=Field(default=42,ge=0)
+    assignment_source:Literal['local','flagsmith']='local'
 class ExperimentResponse(ORMModel):
     id:str
     name:str
